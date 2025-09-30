@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EntreLinhas - Sua Biblioteca Online</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary-color: #954130;
+            --secondary-color: #00291c;
+            --accent-color: #d4af37;
+            --background-color: #f8f3e9;
+            --text-color: #333333;
+            --light-text: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --border-radius: 12px;
+            --shadow: 0 4px 15px rgba(149, 65, 48, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #7a3528);
+            color: var(--light-text);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: var(--accent-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: var(--light-text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--light-text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Mobile Navigation Bar */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--primary-color);
+            display: none;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -4px 15px rgba(149, 65, 48, 0.2);
+            z-index: 1000;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--light-text);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+        }
+
+        .mobile-nav-item i {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        .mobile-nav-item.active {
+            background-color: var(--secondary-color);
+            transform: translateY(-5px);
+        }
+
+        .mobile-nav-item:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Main Content */
+        main {
+            min-height: calc(100vh - 140px);
+            padding: 30px 0;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Home Page */
+        .hero {
+            background: linear-gradient(rgba(149, 65, 48, 0.9), rgba(149, 65, 48, 0.8)), url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: var(--light-text);
+            padding: 60px 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="%23d4af37" opacity="0.1"><path d="M50 20L60 40H40L50 20Z"/></svg>');
+            background-size: 50px 50px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .search-bar {
+            display: flex;
+            max-width: 600px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: var(--border-radius) 0 0 var(--border-radius);
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .search-bar button {
+            background-color: var(--secondary-color);
+            color: var(--light-text);
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .search-bar button:hover {
+            background-color: #001a12;
+        }
+
+        .section-title {
+            margin: 40px 0 25px;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            position: relative;
+            padding-left: 15px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background: var(--secondary-color);
+            border-radius: 2px;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        /* Book Card */
+        .book-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid #e8e8e8;
+        }
+
+        .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(149, 65, 48, 0.15);
+        }
+
+        .book-cover {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .book-card:hover .book-cover {
+            transform: scale(1.05);
+        }
+
+        .book-info {
+            padding: 20px;
+        }
+
+        .book-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            height: 40px;
+            overflow: hidden;
+            color: var(--secondary-color);
+        }
+
+        .book-author {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        .book-price {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .add-to-cart {
+            background: linear-gradient(135deg, var(--primary-color), #7a3528);
+            color: var(--light-text);
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .add-to-cart:hover {
+            background: linear-gradient(135deg, var(--secondary-color), #001a12);
+            transform: translateY(-2px);
+        }
+
+        /* Cart */
+        .cart-item {
+            display: flex;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            margin-right: 20px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--secondary-color);
+        }
+
+        .cart-item-price {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .quantity-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        .quantity {
+            margin: 0 12px;
+            font-weight: 600;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .remove-btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .remove-btn:hover {
+            background-color: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .cart-summary {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-top: 25px;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--secondary-color);
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, var(--primary-color), #7a3528);
+            color: var(--light-text);
+            border: none;
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .checkout-btn:hover {
+            background: linear-gradient(135deg, var(--secondary-color), #001a12);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(149, 65, 48, 0.3);
+        }
+
+        /* Profile */
+        .profile-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light-text);
+            font-size: 2rem;
+            margin-right: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info h2 {
+            margin-bottom: 8px;
+            color: var(--secondary-color);
+        }
+
+        .profile-info p {
+            color: #666;
+        }
+
+        .profile-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #7a3528);
+            color: var(--light-text);
+        }
+
+        .btn-secondary {
+            background-color: #e8e8e8;
+            color: var(--text-color);
+        }
+
+        .btn-danger {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .profile-form {
+            display: none;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid #e8e8e8;
+        }
+
+        .profile-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--secondary-color);
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e8e8e8;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .avatar-upload {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .avatar-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .order-history {
+            margin-top: 40px;
+        }
+
+        .order-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .order-date {
+            color: #666;
+        }
+
+        .order-status {
+            background: linear-gradient(135deg, var(--primary-color), #7a3528);
+            color: var(--light-text);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .order-items {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        /* Login */
+        .auth-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: #f8f8f8;
+            border-radius: var(--border-radius);
+            padding: 5px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, var(--primary-color), #7a3528);
+            color: var(--light-text);
+            font-weight: 600;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .auth-btn {
+            background: linear-gradient(135deg, var(--primary-color), #7a3528);
+            color: var(--light-text);
+            border: none;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            margin-top: 15px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .auth-btn:hover {
+            background: linear-gradient(135deg, var(--secondary-color), #001a12);
+            transform: translateY(-2px);
+        }
+
+        .google-auth {
+            background: #4285F4;
+            margin-top: 20px;
+        }
+
+        .google-auth:hover {
+            background: #357ae8;
+        }
+
+        /* Payment Page */
+        .payment-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .payment-method {
+            flex: 1;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .payment-method.active {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, rgba(149, 65, 48, 0.05), rgba(0, 41, 28, 0.05));
+            transform: translateY(-5px);
+        }
+
+        .payment-method i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .payment-form {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .payment-section {
+            display: none;
+        }
+
+        .payment-section.active {
+            display: block;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group.half {
+            flex: 1;
+        }
+
+        .pix-qr-code {
+            text-align: center;
+            padding: 30px;
+            background: #f9f9f9;
+            border-radius: var(--border-radius);
+            margin: 25px 0;
+            border: 2px dashed var(--primary-color);
+        }
+
+        .pix-qr-code img {
+            max-width: 200px;
+            margin-bottom: 20px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 10px;
+            padding: 10px;
+            background: white;
+        }
+
+        .pix-instructions {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 25px 0;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .pix-instructions ol {
+            margin-left: 20px;
+        }
+
+        .pix-instructions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--primary-color), #7a3528);
+            color: var(--light-text);
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 25px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-link {
+            color: var(--light-text);
+            text-decoration: none;
+            transition: all 0.3s;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+        }
+
+        .footer-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(149, 65, 48, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 9999;
+            font-size: 1.2rem;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .mobile-nav {
+                display: flex;
+            }
+
+            body {
+                padding-bottom: 80px;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .books-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+
+            .cart-item {
+                flex-direction: column;
+            }
+
+            .cart-item-image {
+                width: 100%;
+                height: 200px;
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-avatar {
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+
+            .payment-methods {
+                flex-direction: column;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .auth-container {
+                margin: 20px;
+                padding: 30px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div id="loading-message">Carregando...</div>
+    </div>
+
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                EntreLinhas
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="nav-link" data-page="home"><i class="fas fa-home"></i> Início</a>
+                <a href="#" class="nav-link" data-page="catalog"><i class="fas fa-book"></i> Catálogo</a>
+                <a href="#" class="nav-link" data-page="cart"><i class="fas fa-shopping-cart"></i> Carrinho <span id="cart-count">0</span></a>
+                <a href="#" class="nav-link" data-page="profile"><i class="fas fa-user"></i> Perfil</a>
+                <a href="#" class="nav-link" id="logout-btn" style="display: none;"><i class="fas fa-sign-out-alt"></i> Sair</a>
+                <a href="#" class="nav-link" id="login-btn" data-page="login"><i class="fas fa-sign-in-alt"></i> Entrar</a>
+            </nav>
+            <button class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <a href="#" class="mobile-nav-item active" data-page="home">
+            <i class="fas fa-home"></i>
+            <span>Início</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="catalog">
+            <i class="fas fa-book"></i>
+            <span>Catálogo</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="cart">
+            <i class="fas fa-shopping-cart"></i>
+            <span>Carrinho</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="profile">
+            <i class="fas fa-user"></i>
+            <span>Perfil</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="login" id="mobile-login-btn">
+            <i class="fas fa-sign-in-alt"></i>
+            <span>Entrar</span>
+        </a>
+        <a href="#" class="mobile-nav-item" id="mobile-logout-btn" style="display: none;">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Sair</span>
+        </a>
+    </nav>
+
+    <main class="container">
+        <!-- Página Inicial -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <h1>Descubra seu próximo livro favorito</h1>
+                <p>Milhares de títulos à sua disposição</p>
+                <div class="search-bar">
+                    <input type="text" placeholder="Pesquisar livros...">
+                    <button><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+
+            <h2 class="section-title">Livros em Destaque</h2>
+            <div class="books-grid" id="featured-books">
+                <!-- Livros em destaque serão carregados aqui -->
+            </div>
+
+            <h2 class="section-title">Promoções</h2>
+            <div class="books-grid" id="promo-books">
+                <!-- Livros em promoção serão carregados aqui -->
+            </div>
+
+            <h2 class="section-title">Novos Lançamentos</h2>
+            <div class="books-grid" id="new-books">
+                <!-- Novos livros serão carregados aqui -->
+            </div>
+        </section>
+
+        <!-- Catálogo de Livros -->
+        <section id="catalog" class="page">
+            <h1 class="section-title">Catálogo Completo</h1>
+            <div class="search-bar">
+                <input type="text" id="catalog-search" placeholder="Pesquisar por título, autor...">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+            <div class="books-grid" id="catalog-books">
+                <!-- Todos os livros serão carregados aqui -->
+            </div>
+        </section>
+
+        <!-- Carrinho de Compras -->
+        <section id="cart" class="page">
+            <h1 class="section-title">Seu Carrinho</h1>
+            <div id="cart-items">
+                <!-- Itens do carrinho serão carregados aqui -->
+            </div>
+            <div class="cart-summary">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cart-total">R$ 0,00</span>
+                </div>
+                <button class="checkout-btn" id="proceed-to-payment">Prosseguir para Pagamento</button>
+            </div>
+        </section>
+
+        <!-- Pagamento -->
+        <section id="payment" class="page">
+            <h1 class="section-title">Finalizar Compra</h1>
+            <div class="payment-container">
+                <div class="payment-methods">
+                    <div class="payment-method active" data-method="pix">
+                        <i class="fas fa-qrcode"></i>
+                        <h3>PIX</h3>
+                        <p>Pagamento instantâneo</p>
+                    </div>
+                    <div class="payment-method" data-method="card">
+                        <i class="far fa-credit-card"></i>
+                        <h3>Cartão</h3>
+                        <p>Crédito ou Débito</p>
+                    </div>
+                </div>
+
+                <div class="payment-form">
+                    <!-- Formulário PIX -->
+                    <div class="payment-section active" id="pix-payment">
+                        <div class="pix-qr-code">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PIX_ENTRELINHAS_123456" alt="QR Code PIX">
+                            <p><strong>Código PIX Copia e Cola:</strong></p>
+                            <p style="word-break: break-all; background: #f0f0f0; padding: 10px; border-radius: 5px; font-size: 0.9rem;">
+                                00020126580014br.gov.bcb.pix0136123e4567-e89b-12d3-a456-4266141740005204000053039865406100.005802BR5913ENTRELINHAS6009SAO PAULO62070503***6304A1F2
+                            </p>
+                        </div>
+                        <div class="pix-instructions">
+                            <h4>Como pagar com PIX:</h4>
+                            <ol>
+                                <li>Abra o app do seu banco</li>
+                                <li>Escaneie o QR Code ou copie o código</li>
+                                <li>Confirme o pagamento</li>
+                                <li>O pedido será processado automaticamente</li>
+                            </ol>
+                        </div>
+                        <button class="auth-btn" id="confirm-pix-payment">
+                            <i class="fas fa-check"></i> Confirmar Pagamento PIX
+                        </button>
+                    </div>
+
+                    <!-- Formulário Cartão -->
+                    <div class="payment-section" id="card-payment">
+                        <div class="form-group">
+                            <label for="card-number">Número do Cartão</label>
+                            <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="card-name">Nome no Cartão</label>
+                                <input type="text" id="card-name" placeholder="JOÃO DA SILVA">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="card-expiry">Validade</label>
+                                <input type="text" id="card-expiry" placeholder="MM/AA" maxlength="5">
+                            </div>
+                            <div class="form-group half">
+                                <label for="card-cvv">CVV</label>
+                                <input type="text" id="card-cvv" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="card-installments">Parcelas</label>
+                            <select id="card-installments">
+                                <option value="1">1x sem juros</option>
+                                <option value="2">2x sem juros</option>
+                                <option value="3">3x sem juros</option>
+                                <option value="4">4x sem juros</option>
+                            </select>
+                        </div>
+
+                        <button class="auth-btn" id="confirm-card-payment">
+                            <i class="fas fa-lock"></i> Pagar com Cartão
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Perfil do Usuário -->
+        <section id="profile" class="page">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="user-name">Usuário</h2>
+                        <p id="user-email">email@exemplo.com</p>
+                        <p id="user-phone" class="user-phone" style="display: none;"></p>
+                        <p id="user-address" class="user-address" style="display: none;"></p>
+                        <p id="user-bio" class="user-bio" style="display: none;"></p>
+                    </div>
+                </div>
+                
+                <div id="profile-actions" class="profile-actions" style="display: none;">
+                    <button class="btn btn-primary" id="edit-profile-btn">Editar Perfil</button>
+                    <button class="btn btn-secondary" id="change-password-btn">Alterar Senha</button>
+                </div>
+                
+                <div id="profile-form" class="profile-form">
+                    <div class="form-group">
+                        <label for="edit-name">Nome Completo</label>
+                        <input type="text" id="edit-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-phone">Telefone</label>
+                        <input type="tel" id="edit-phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-address">Endereço</label>
+                        <textarea id="edit-address"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-bio">Biografia</label>
+                        <textarea id="edit-bio" placeholder="Conte um pouco sobre você..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Foto de Perfil</label>
+                        <div class="avatar-upload">
+                            <div class="avatar-preview" id="avatar-preview">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <input type="file" id="avatar-input" accept="image/*" style="display: none;">
+                            <button class="btn btn-secondary" id="upload-avatar-btn">Escolher Imagem</button>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-primary" id="save-profile-btn">Salvar Alterações</button>
+                        <button class="btn btn-secondary" id="cancel-edit-btn">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-history">
+                <h2 class="section-title">Histórico de Pedidos</h2>
+                <div id="order-history">
+                    <!-- Histórico de pedidos será carregado aqui -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Login/Registro -->
+        <section id="login" class="page">
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" data-tab="login">Entrar</div>
+                    <div class="auth-tab" data-tab="register">Cadastrar</div>
+                </div>
+
+                <form class="auth-form active" id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">E-mail</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Senha</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Entrar</button>
+                    <button type="button" class="auth-btn google-auth">
+                        <i class="fab fa-google"></i> Entrar com Google
+                    </button>
+                </form>
+
+                <form class="auth-form" id="register-form">
+                    <div class="form-group">
+                        <label for="register-name">Nome Completo</label>
+                        <input type="text" id="register-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">E-mail</label>
+                        <input type="email" id="register-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Senha</label>
+                        <input type="password" id="register-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-confirm-password">Confirmar Senha</label>
+                        <input type="password" id="register-confirm-password" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Cadastrar</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                EntreLinhas
+            </div>
+            <div class="footer-links">
+                <a href="#" class="footer-link">Sobre Nós</a>
+                <a href="#" class="footer-link">Contato</a>
+                <a href="#" class="footer-link">Termos de Uso</a>
+                <a href="#" class="footer-link">Política de Privacidade</a>
+            </div>
+            <p>&copy; 2023 EntreLinhas. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dados dos livros com imagens locais
+        const books = [
+            // Livros em destaque
+            { id: 1, title: "O Senhor dos Anéis", author: "J.R.R. Tolkien", price: 59.90, image: "imagens/senhor dos aneis.jpg", featured: true },
+            { id: 2, title: "Harry Potter e a Pedra Filosofal", author: "J.K. Rowling", price: 39.90, image: "imagens/harry potter a pedra filosofal.jpg", featured: true },
+            { id: 3, title: "1984", author: "George Orwell", price: 34.90, image: "imagens/1984.jpg", featured: true },
+            { id: 4, title: "Orgulho e Preconceito", author: "Jane Austen", price: 29.90, image: "imagens/orgulho.jpg", featured: true },
+            
+            // Promoções
+            { id: 5, title: "Dom Casmurro", author: "Machado de Assis", price: 19.90, originalPrice: 29.90, image: "imagens/dom.jpg", promo: true },
+            { id: 6, title: "A Moreninha", author: "Joaquim Manuel de Macedo", price: 15.90, originalPrice: 24.90, image: "imagens/A moreninha.jpg", promo: true },
+            { id: 7, title: "O Cortiço", author: "Aluísio Azevedo", price: 22.90, originalPrice: 32.90, image: "imagens/o cortiço.jpg", promo: true },
+            { id: 8, title: "Iracema", author: "José de Alencar", price: 18.90, originalPrice: 27.90, image: "imagens/Iracema livro.jpg", promo: true },
+            
+            // Novos lançamentos
+            { id: 9, title: "O Homem de Giz", author: "C.J. Tudor", price: 44.90, image: "imagens/homem.jpg", new: true },
+            { id: 10, title: "A Biblioteca da Meia-Noite", author: "Matt Haig", price: 49.90, image: "imagens/a biblioteca da meia noite.jpg", new: true },
+            { id: 11, title: "Verity", author: "Colleen Hoover", price: 39.90, image: "imagens/verity.jpg", new: true },
+            { id: 12, title: "É Assim que Acaba", author: "Colleen Hoover", price: 42.90, image: "imagens/assim.jpg", new: true },
+            
+            // Catálogo geral
+            { id: 13, title: "A Revolução dos Bichos", author: "George Orwell", price: 24.90, image: "imagens/recolução.jpg" },
+            { id: 14, title: "O Pequeno Príncipe", author: "Antoine de Saint-Exupéry", price: 19.90, image: "imagens/O pequeno principe.jpg" },
+            { id: 15, title: "Crime e Castigo", author: "Fiódor Dostoiévski", price: 45.90, image: "imagens/crime e castigo" },
+            { id: 16, title: "Cem Anos de Solidão", author: "Gabriel García Márquez", price: 49.90, image: "imagens/cem.jpg" },
+            { id: 17, title: "O Apanhador no Campo de Centeio", author: "J.D. Salinger", price: 34.90, image: "imagens/apanhador.jpg" },
+            { id: 18, title: "O Nome do Vento", author: "Patrick Rothfuss", price: 54.90, image: "imagens/nome do vento.jpg" },
+            { id: 19, title: "A Menina que Roubava Livros", author: "Markus Zusak", price: 39.90, image: "imagens/a menina que roubava livros.jpg" },
+            { id: 20, title: "O Código Da Vinci", author: "Dan Brown", price: 42.90, image: "imagens/codigo.jpg" },
+            { id: 21, title: "A Culpa é das Estrelas", author: "John Green", price: 32.90, image: "imagens/culpa.jpg" },
+            { id: 22, title: "O Sol é para Todos", author: "Harper Lee", price: 37.90, image: "imagens/sol.jpg" },
+            { id: 23, title: "Moby Dick", author: "Herman Melville", price: 44.90, image: "imagens/moby dck.jpg" },
+            { id: 24, title: "Ulisses", author: "James Joyce", price: 59.90, image: "imagens/ulisses.jpg" }
+        ];
+
+        // Estado da aplicação
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let currentPage = 'home';
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            renderBooks();
+            updateCartDisplay();
+            checkAuthState();
+        });
+
+        function initializeApp() {
+            // Verificar se há um usuário logado
+            if (currentUser) {
+                showUserInfo();
+            }
+        }
+
+        function setupEventListeners() {
+            // Navegação
+            document.querySelectorAll('.nav-link, .mobile-nav-item').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    navigateToPage(page);
+                    
+                    // Atualizar navegação móvel
+                    if (this.classList.contains('mobile-nav-item')) {
+                        document.querySelectorAll('.mobile-nav-item').forEach(item => {
+                            item.classList.remove('active');
+                        });
+                        this.classList.add('active');
+                    }
+                });
+            });
+
+            // Botão de logout desktop
+            document.getElementById('logout-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+
+            // Botão de logout mobile
+            document.getElementById('mobile-logout-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+
+            // Botão de login
+            document.getElementById('login-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                navigateToPage('login');
+            });
+
+            // Tabs de autenticação
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    switchAuthTab(tabName);
+                });
+            });
+
+            // Formulários de autenticação
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleLogin();
+            });
+
+            document.getElementById('register-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleRegister();
+            });
+
+            // Botão de finalizar compra
+            document.getElementById('proceed-to-payment').addEventListener('click', function() {
+                if (cart.length === 0) {
+                    alert('Seu carrinho está vazio!');
+                    return;
+                }
+                
+                if (!currentUser) {
+                    alert('Por favor, faça login para finalizar a compra.');
+                    navigateToPage('login');
+                    return;
+                }
+                
+                navigateToPage('payment');
+            });
+
+            // Métodos de pagamento
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', function() {
+                    const methodName = this.getAttribute('data-method');
+                    switchPaymentMethod(methodName);
+                });
+            });
+
+            // Confirmação de pagamento PIX
+            document.getElementById('confirm-pix-payment').addEventListener('click', function() {
+                processPixPayment();
+            });
+
+            // Confirmação de pagamento com cartão
+            document.getElementById('confirm-card-payment').addEventListener('click', function() {
+                processCardPayment();
+            });
+
+            // Perfil
+            document.getElementById('edit-profile-btn').addEventListener('click', function() {
+                showProfileForm();
+            });
+
+            document.getElementById('save-profile-btn').addEventListener('click', function() {
+                saveProfile();
+            });
+
+            document.getElementById('cancel-edit-btn').addEventListener('click', function() {
+                hideProfileForm();
+            });
+
+            document.getElementById('upload-avatar-btn').addEventListener('click', function() {
+                document.getElementById('avatar-input').click();
+            });
+
+            document.getElementById('avatar-input').addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('avatar-preview').innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                    }
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+
+            // Pesquisa
+            document.querySelector('.search-bar input').addEventListener('input', function() {
+                filterBooks(this.value);
+            });
+
+            document.getElementById('catalog-search').addEventListener('input', function() {
+                filterCatalogBooks(this.value);
+            });
+        }
+
+        function navigateToPage(page) {
+            // Esconder todas as páginas
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.remove('active');
+            });
+            
+            // Mostrar a página selecionada
+            document.getElementById(page).classList.add('active');
+            
+            // Atualizar estado atual
+            currentPage = page;
+            
+            // Rolar para o topo
+            window.scrollTo(0, 0);
+        }
+
+        function renderBooks() {
+            // Livros em destaque
+            const featuredBooksContainer = document.getElementById('featured-books');
+            const featuredBooks = books.filter(book => book.featured);
+            featuredBooksContainer.innerHTML = featuredBooks.map(book => createBookCard(book)).join('');
+            
+            // Livros em promoção
+            const promoBooksContainer = document.getElementById('promo-books');
+            const promoBooks = books.filter(book => book.promo);
+            promoBooksContainer.innerHTML = promoBooks.map(book => createBookCard(book)).join('');
+            
+            // Novos lançamentos
+            const newBooksContainer = document.getElementById('new-books');
+            const newBooks = books.filter(book => book.new);
+            newBooksContainer.innerHTML = newBooks.map(book => createBookCard(book)).join('');
+            
+            // Catálogo completo
+            const catalogBooksContainer = document.getElementById('catalog-books');
+            catalogBooksContainer.innerHTML = books.map(book => createBookCard(book)).join('');
+            
+            // Adicionar event listeners para os botões de adicionar ao carrinho
+            document.querySelectorAll('.add-to-cart').forEach(button => {
+                button.addEventListener('click', function() {
+                    const bookId = parseInt(this.getAttribute('data-book-id'));
+                    addToCart(bookId);
+                });
+            });
+        }
+
+        function createBookCard(book) {
+            const originalPrice = book.originalPrice ? `<span class="book-original-price" style="text-decoration: line-through; color: #999; font-size: 0.9rem; margin-right: 8px;">R$ ${book.originalPrice.toFixed(2)}</span>` : '';
+            
+            return `
+                <div class="book-card" data-book-id="${book.id}">
+                    <img src="${book.image}" alt="${book.title}" class="book-cover" onerror="this.src='imagens/livro-padrao.jpg'">
+                    <div class="book-info">
+                        <h3 class="book-title">${book.title}</h3>
+                        <p class="book-author">${book.author}</p>
+                        <div class="book-price">
+                            ${originalPrice}
+                            R$ ${book.price.toFixed(2)}
+                        </div>
+                        <button class="add-to-cart" data-book-id="${book.id}">
+                            <i class="fas fa-cart-plus"></i> Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateCartDisplay() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            
+            // Atualizar contador
+            cartCount.textContent = cart.reduce((total, item) => total + item.quantity, 0);
+            
+            // Atualizar itens do carrinho
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p style="text-align: center; padding: 40px; color: #666;">Seu carrinho está vazio.</p>';
+            } else {
+                cartItemsContainer.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.title}" class="cart-item-image" onerror="this.src='imagens/livro-padrao.jpg'">
+                        <div class="cart-item-details">
+                            <h3 class="cart-item-title">${item.title}</h3>
+                            <p class="cart-item-author">${item.author}</p>
+                            <div class="cart-item-price">R$ ${item.price.toFixed(2)}</div>
+                            <div class="cart-item-actions">
+                                <button class="quantity-btn decrease" data-book-id="${item.id}">-</button>
+                                <span class="quantity">${item.quantity}</span>
+                                <button class="quantity-btn increase" data-book-id="${item.id}">+</button>
+                                <button class="remove-btn" data-book-id="${item.id}">Remover</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Adicionar event listeners para os botões do carrinho
+                document.querySelectorAll('.decrease').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const bookId = parseInt(this.getAttribute('data-book-id'));
+                        decreaseQuantity(bookId);
+                    });
+                });
+                
+                document.querySelectorAll('.increase').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const bookId = parseInt(this.getAttribute('data-book-id'));
+                        increaseQuantity(bookId);
+                    });
+                });
+                
+                document.querySelectorAll('.remove-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const bookId = parseInt(this.getAttribute('data-book-id'));
+                        removeFromCart(bookId);
+                    });
+                });
+            }
+            
+            // Atualizar total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = `R$ ${total.toFixed(2)}`;
+            
+            // Salvar carrinho no localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function addToCart(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+            
+            const existingItem = cart.find(item => item.id === bookId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: book.id,
+                    title: book.title,
+                    author: book.author,
+                    price: book.price,
+                    image: book.image,
+                    quantity: 1
+                });
+            }
+            
+            updateCartDisplay();
+            
+            // Feedback visual
+            const button = document.querySelector(`.add-to-cart[data-book-id="${bookId}"]`);
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-check"></i> Adicionado!';
+            button.style.backgroundColor = '#28a745';
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.backgroundColor = '';
+            }, 1500);
+        }
+
+        function increaseQuantity(bookId) {
+            const item = cart.find(item => item.id === bookId);
+            if (item) {
+                item.quantity += 1;
+                updateCartDisplay();
+            }
+        }
+
+        function decreaseQuantity(bookId) {
+            const item = cart.find(item => item.id === bookId);
+            if (item) {
+                if (item.quantity > 1) {
+                    item.quantity -= 1;
+                } else {
+                    removeFromCart(bookId);
+                    return;
+                }
+                updateCartDisplay();
+            }
+        }
+
+        function removeFromCart(bookId) {
+            cart = cart.filter(item => item.id !== bookId);
+            updateCartDisplay();
+        }
+
+        function filterBooks(query) {
+            const filteredBooks = books.filter(book => 
+                book.title.toLowerCase().includes(query.toLowerCase()) || 
+                book.author.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            document.getElementById('featured-books').innerHTML = filteredBooks
+                .filter(book => book.featured)
+                .map(book => createBookCard(book))
+                .join('');
+                
+            document.getElementById('promo-books').innerHTML = filteredBooks
+                .filter(book => book.promo)
+                .map(book => createBookCard(book))
+                .join('');
+                
+            document.getElementById('new-books').innerHTML = filteredBooks
+                .filter(book => book.new)
+                .map(book => createBookCard(book))
+                .join('');
+        }
+
+        function filterCatalogBooks(query) {
+            const filteredBooks = books.filter(book => 
+                book.title.toLowerCase().includes(query.toLowerCase()) || 
+                book.author.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            document.getElementById('catalog-books').innerHTML = filteredBooks
+                .map(book => createBookCard(book))
+                .join('');
+        }
+
+        function switchAuthTab(tabName) {
+            // Atualizar tabs
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`.auth-tab[data-tab="${tabName}"]`).classList.add('active');
+            
+            // Atualizar formulários
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-form`).classList.add('active');
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Simulação de login
+            if (email && password) {
+                showLoading('Entrando...');
+                
+                setTimeout(() => {
+                    // Usar o email como nome (parte antes do @) ou um nome genérico
+                    const userName = email.split('@')[0] || 'Usuário';
+                    
+                    currentUser = {
+                        id: Date.now(), // ID único baseado no timestamp
+                        name: userName,
+                        email: email,
+                        phone: '',
+                        address: '',
+                        bio: ''
+                    };
+                    
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    hideLoading();
+                    
+                    showUserInfo();
+                    navigateToPage('home');
+                    
+                    // Limpar formulário
+                    document.getElementById('login-form').reset();
+                    
+                    alert('Login realizado com sucesso!');
+                }, 1500);
+            } else {
+                alert('Por favor, preencha todos os campos.');
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            
+            if (password !== confirmPassword) {
+                alert('As senhas não coincidem.');
+                return;
+            }
+            
+            if (name && email && password) {
+                showLoading('Criando conta...');
+                
+                setTimeout(() => {
+                    currentUser = {
+                        id: Date.now(), // ID único baseado no timestamp
+                        name: name,
+                        email: email,
+                        phone: '',
+                        address: '',
+                        bio: ''
+                    };
+                    
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    hideLoading();
+                    
+                    showUserInfo();
+                    navigateToPage('home');
+                    
+                    // Limpar formulário
+                    document.getElementById('register-form').reset();
+                    
+                    alert('Conta criada com sucesso!');
+                }, 1500);
+            } else {
+                alert('Por favor, preencha todos os campos.');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            
+            // Atualizar UI desktop
+            document.getElementById('login-btn').style.display = 'block';
+            document.getElementById('logout-btn').style.display = 'none';
+            document.getElementById('profile-actions').style.display = 'none';
+            
+            // Atualizar UI mobile
+            document.getElementById('mobile-login-btn').style.display = 'flex';
+            document.getElementById('mobile-logout-btn').style.display = 'none';
+            
+            // Resetar informações do perfil
+            document.getElementById('user-name').textContent = 'Usuário';
+            document.getElementById('user-email').textContent = 'email@exemplo.com';
+            document.getElementById('user-phone').style.display = 'none';
+            document.getElementById('user-address').style.display = 'none';
+            document.getElementById('user-bio').style.display = 'none';
+            
+            navigateToPage('home');
+            alert('Logout realizado com sucesso!');
+        }
+
+        function checkAuthState() {
+            if (currentUser) {
+                showUserInfo();
+            }
+        }
+
+        function showUserInfo() {
+            document.getElementById('user-name').textContent = currentUser.name;
+            document.getElementById('user-email').textContent = currentUser.email;
+            
+            if (currentUser.phone) {
+                document.getElementById('user-phone').textContent = `Telefone: ${currentUser.phone}`;
+                document.getElementById('user-phone').style.display = 'block';
+            } else {
+                document.getElementById('user-phone').style.display = 'none';
+            }
+            
+            if (currentUser.address) {
+                document.getElementById('user-address').textContent = `Endereço: ${currentUser.address}`;
+                document.getElementById('user-address').style.display = 'block';
+            } else {
+                document.getElementById('user-address').style.display = 'none';
+            }
+            
+            if (currentUser.bio) {
+                document.getElementById('user-bio').textContent = currentUser.bio;
+                document.getElementById('user-bio').style.display = 'block';
+            } else {
+                document.getElementById('user-bio').style.display = 'none';
+            }
+            
+            // Atualizar UI desktop
+            document.getElementById('profile-actions').style.display = 'block';
+            document.getElementById('login-btn').style.display = 'none';
+            document.getElementById('logout-btn').style.display = 'block';
+            
+            // Atualizar UI mobile
+            document.getElementById('mobile-login-btn').style.display = 'none';
+            document.getElementById('mobile-logout-btn').style.display = 'flex';
+            
+            // Preencher formulário de edição
+            document.getElementById('edit-name').value = currentUser.name;
+            document.getElementById('edit-phone').value = currentUser.phone || '';
+            document.getElementById('edit-address').value = currentUser.address || '';
+            document.getElementById('edit-bio').value = currentUser.bio || '';
+        }
+
+        function showProfileForm() {
+            document.getElementById('profile-form').classList.add('active');
+        }
+
+        function hideProfileForm() {
+            document.getElementById('profile-form').classList.remove('active');
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('edit-name').value;
+            const phone = document.getElementById('edit-phone').value;
+            const address = document.getElementById('edit-address').value;
+            const bio = document.getElementById('edit-bio').value;
+            
+            if (!name.trim()) {
+                alert('O nome é obrigatório.');
+                return;
+            }
+            
+            currentUser.name = name;
+            currentUser.phone = phone;
+            currentUser.address = address;
+            currentUser.bio = bio;
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            showUserInfo();
+            hideProfileForm();
+            
+            alert('Perfil atualizado com sucesso!');
+        }
+
+        function switchPaymentMethod(method) {
+            // Atualizar métodos de pagamento ativos
+            document.querySelectorAll('.payment-method').forEach(m => {
+                m.classList.remove('active');
+            });
+            document.querySelector(`.payment-method[data-method="${method}"]`).classList.add('active');
+            
+            // Atualizar formulários de pagamento
+            document.querySelectorAll('.payment-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(`${method}-payment`).classList.add('active');
+        }
+
+        function processPixPayment() {
+            if (cart.length === 0) {
+                alert('Seu carrinho está vazio!');
+                return;
+            }
+            
+            showLoading('Processando pagamento PIX...');
+            
+            setTimeout(() => {
+                hideLoading();
+                
+                // Simular sucesso no pagamento
+                alert('Pagamento PIX realizado com sucesso!');
+                
+                // Limpar carrinho
+                cart = [];
+                updateCartDisplay();
+                
+                // Redirecionar para a página inicial
+                navigateToPage('home');
+            }, 3000);
+        }
+
+        function processCardPayment() {
+            const cardNumber = document.getElementById('card-number').value;
+            const cardName = document.getElementById('card-name').value;
+            const cardExpiry = document.getElementById('card-expiry').value;
+            const cardCvv = document.getElementById('card-cvv').value;
+            
+            if (!cardNumber || !cardName || !cardExpiry || !cardCvv) {
+                alert('Por favor, preencha todos os campos do cartão.');
+                return;
+            }
+            
+            showLoading('Processando pagamento...');
+            
+            setTimeout(() => {
+                hideLoading();
+                
+                // Simular sucesso no pagamento
+                alert('Pagamento com cartão realizado com sucesso!');
+                
+                // Limpar carrinho
+                cart = [];
+                updateCartDisplay();
+                
+                // Redirecionar para a página inicial
+                navigateToPage('home');
+            }, 3000);
+        }
+
+        function showLoading(message) {
+            document.getElementById('loading-message').textContent = message;
+            document.getElementById('loading-overlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
